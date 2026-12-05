@@ -135,10 +135,12 @@ jobs:
         if: failure()
         run: |
           if [ -f build-debug.log ]; then
-            echo "=== EXACT ERRORS FROM build-debug.log ==="
-            grep -nE "^e: |FAILURE:|What went wrong:|Execution failed|Could not resolve|Unresolved reference|error:" build-debug.log | head -n 40 || true
-            echo "=== LAST 60 LINES OF build-debug.log ==="
-            tail -n 60 build-debug.log
+            echo "=== WHAT WENT WRONG & CAUSED BY ==="
+            grep -n -A 8 -E "FAILURE:|What went wrong:|Execution failed for task|Caused by:" build-debug.log | head -n 80 || true
+            echo "=== COMPILER / RESOURCE / DEPENDENCY ERRORS ==="
+            grep -nE "^e: |AAPT: error:|Could not resolve|Could not find|Unresolved reference|Missing|Duplicate class|error:" build-debug.log | head -n 50 || true
+            echo "=== LAST 40 LINES OF build-debug.log ==="
+            tail -n 40 build-debug.log
           fi
 
       - name: Upload Debug Build Log on Failure
