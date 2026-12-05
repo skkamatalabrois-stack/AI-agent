@@ -122,6 +122,28 @@ jobs:
           fi
           keytool -list -keystore debug.keystore -storepass android
 
+      - name: Verify google-services.json (preserves default_web_client_id & Google Sign-In)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ ! -f app/google-services.json ] && [ -n "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            printf '%s' "${GOOGLE_SERVICES_JSON_BASE64}" | tr -d ' \t\r\n' | base64 -d > app/google-services.json
+          fi
+
+          if [ ! -f app/google-services.json ]; then
+            echo "ERROR: app/google-services.json is missing!"
+            echo "This file generates R.string.default_web_client_id for Google Sign-In."
+            echo "Please commit app/google-services.json to the repo (or add GOOGLE_SERVICES_JSON_BASE64 secret)."
+            exit 1
+          fi
+
+          echo "Found app/google-services.json. Checking package_name and Web OAuth client (client_type: 3)..."
+          grep -n '"package_name"' app/google-services.json || true
+          grep -n 'applicationId' app/build.gradle.kts || true
+          if ! grep -Eq '"client_type"[[:space:]]*:[[:space:]]*3' app/google-services.json; then
+            echo "WARNING: client_type: 3 (Web Client ID) not found in app/google-services.json — default_web_client_id may fail to generate!"
+          fi
+
       - name: Build Debug APK
         run: |
           set +e
