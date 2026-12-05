@@ -81,6 +81,8 @@ jobs:
           mkdir -p "$SDK_DIR/licenses"
           (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null || true
           (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36.1" "build-tools;36.0.0"
+          echo "Installed Android SDK platforms:"
+          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -121,13 +123,32 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          GRADLE_ARGS="-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8 --no-daemon --stacktrace"
+          set -o pipefail
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
-            ./gradlew :app:assembleDebug $GRADLE_ARGS
+            ./gradlew :app:assembleDebug -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace 2>&1 | tee build-debug.log
           else
-            gradle :app:assembleDebug $GRADLE_ARGS
+            gradle :app:assembleDebug -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace 2>&1 | tee build-debug.log
           fi
+
+      - name: Print exact error lines if Debug APK failed
+        if: failure()
+        run: |
+          if [ -f build-debug.log ]; then
+            echo "=== EXACT ERRORS FROM build-debug.log ==="
+            grep -nE "^e: |FAILURE:|What went wrong:|Execution failed|Could not resolve|Unresolved reference|error:" build-debug.log | head -n 40 || true
+            echo "=== LAST 60 LINES OF build-debug.log ==="
+            tail -n 60 build-debug.log
+          fi
+
+      - name: Upload Debug Build Log on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-debug-log
+          path: build-debug.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build Release APK (if signing secrets configured)
         id: release_apk
@@ -136,14 +157,13 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          GRADLE_ARGS="-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8 --no-daemon --stacktrace"
           if [ -n "${RELEASE_KEYSTORE_BASE64:-}" ] && [ -n "${STORE_PASSWORD:-}" ] && [ -n "${KEY_PASSWORD:-}" ]; then
             echo "${RELEASE_KEYSTORE_BASE64}" | base64 -d > my-upload-key.jks
             export KEYSTORE_PATH="${PWD}/my-upload-key.jks"
             if [ -f ./gradlew ]; then
-              ./gradlew :app:assembleRelease $GRADLE_ARGS
+              ./gradlew :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace
             else
-              gradle :app:assembleRelease $GRADLE_ARGS
+              gradle :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace
             fi
             echo "built_release=true" >> "$GITHUB_OUTPUT"
           else
