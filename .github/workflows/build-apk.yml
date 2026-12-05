@@ -99,7 +99,8 @@ jobs:
             touch .env
           fi
           if [ -n "${GEMINI_API_KEY:-}" ]; then
-            printf "\nGEMINI_API_KEY=%s\n" "${GEMINI_API_KEY}" >> .env
+            CLEAN_KEY=$(printf '%s' "${GEMINI_API_KEY}" | tr -d '\r\n')
+            printf "\nGEMINI_API_KEY=%s\n" "${CLEAN_KEY}" >> .env
           fi
 
       - name: Prepare debug keystore (preserves Google Sign-In SHA-1)
