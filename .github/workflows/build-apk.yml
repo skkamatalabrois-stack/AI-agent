@@ -124,16 +124,21 @@ jobs:
 
       - name: Verify google-services.json (preserves default_web_client_id & Google Sign-In)
         env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
-          if [ ! -f app/google-services.json ] && [ -n "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
-            printf '%s' "${GOOGLE_SERVICES_JSON_BASE64}" | tr -d ' \t\r\n' | base64 -d > app/google-services.json
+          if [ ! -f app/google-services.json ]; then
+            if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+              printf '%s\n' "${GOOGLE_SERVICES_JSON}" > app/google-services.json
+            elif [ -n "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+              printf '%s' "${GOOGLE_SERVICES_JSON_BASE64}" | tr -d ' \t\r\n' | base64 -d > app/google-services.json
+            fi
           fi
 
           if [ ! -f app/google-services.json ]; then
             echo "ERROR: app/google-services.json is missing!"
             echo "This file generates R.string.default_web_client_id for Google Sign-In."
-            echo "Please commit app/google-services.json to the repo (or add GOOGLE_SERVICES_JSON_BASE64 secret)."
+            echo "Please commit app/google-services.json to the repo (or add GOOGLE_SERVICES_JSON / GOOGLE_SERVICES_JSON_BASE64 secret)."
             exit 1
           fi
 
