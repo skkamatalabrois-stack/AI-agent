@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "MemoryNote": {
+      "title": "MemoryNote",
+      "description": "A persistent memory item remembered by Vaani AI for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "content": {
+          "type": "string",
+          "description": "Memory text remembered by Vaani AI (1-500 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["FACT", "PREFERENCE", "CONTACT", "REMINDER"],
+          "description": "Category of the memory item."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "content", "category", "createdAt"]
+    },
+    "SavedMessage": {
+      "title": "SavedMessage",
+      "description": "A persisted conversation turn or tool execution note for Yaad Shakti chat continuity.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ASSISTANT", "TOOL", "ERROR"],
+          "description": "Speaker role for the message."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text (1-4000 chars)."
+        },
+        "toolName": {
+          "type": "string",
+          "description": "Optional tool name when role is TOOL."
+        },
+        "toolSuccess": {
+          "type": "boolean",
+          "description": "Optional tool outcome when role is TOOL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "role", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryNote" },
+      "description": "User-scoped long-term memories for Vaani AI Yaad Shakti."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SavedMessage" },
+      "description": "User-scoped persisted conversation history."
+    }
+  }
+}

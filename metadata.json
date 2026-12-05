@@ -1,0 +1,6 @@
+{
+  "name": "Vaani AI",
+  "description": "Two-way Hindi and English voice AI agent that opens installed apps and assists with Instagram video comments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

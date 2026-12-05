@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Vaani AI</string>
+    <string name="status_ready">Taiyaar</string>
+    <string name="status_listening">Sun raha hoon...</string>
+    <string name="status_thinking">Soch raha hoon...</string>
+    <string name="status_opening_app">App khol raha hoon...</string>
+    <string name="status_speaking">Bol raha hoon...</string>
+    <string name="status_confirmation">Pushti zaroori hai</string>
+    <string name="action_listen">Bolen</string>
+    <string name="action_stop_listen">Rokein</string>
+    <string name="action_send">Bhejen</string>
+    <string name="input_placeholder">Bolkar ya likhkar poochhein...</string>
+    <string name="confirm_dialog_title">Instagram Comment Confirmation</string>
+    <string name="confirm_action_button">Haan, Confirm Karein</string>
+    <string name="cancel_action_button">Radd Karein</string>
+    <string name="installed_apps_title">Mobile Apps</string>
+    <string name="action_live">Live</string>
+    <string name="action_stop_live">Live Band Karein</string>
+    <string name="live_title">Gemini Live Voice</string>
+</resources>
