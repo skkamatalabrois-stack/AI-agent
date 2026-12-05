@@ -127,9 +127,9 @@ jobs:
           set -o pipefail
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
-            ./gradlew :app:assembleDebug -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace 2>&1 | tee build-debug.log
+            ./gradlew :app:assembleDebug -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --no-build-cache --max-workers=2 --console=plain --stacktrace 2>&1 | tee build-debug.log
           else
-            gradle :app:assembleDebug -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace 2>&1 | tee build-debug.log
+            gradle :app:assembleDebug -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --no-build-cache --max-workers=2 --console=plain --stacktrace 2>&1 | tee build-debug.log
           fi
 
       - name: Print exact error lines if Debug APK failed
@@ -164,9 +164,9 @@ jobs:
             echo "${RELEASE_KEYSTORE_BASE64}" | base64 -d > my-upload-key.jks
             export KEYSTORE_PATH="${PWD}/my-upload-key.jks"
             if [ -f ./gradlew ]; then
-              ./gradlew :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace
+              ./gradlew :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --no-build-cache --max-workers=2 --console=plain --stacktrace
             else
-              gradle :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --max-workers=2 --console=plain --stacktrace
+              gradle :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" --no-daemon --no-configuration-cache --no-build-cache --max-workers=2 --console=plain --stacktrace
             fi
             echo "built_release=true" >> "$GITHUB_OUTPUT"
           else
